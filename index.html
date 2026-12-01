@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MI FICHA LECTORA: DÍA 4</title>
+    <!-- Tailwind CSS para diseño responsivo y estético -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas para capturar y descargar la ficha completada como imagen PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Google Fonts: Nunito con tipografía clara y amigable para 1.º de Primaria -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Fondo en familia de color verde */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 50%, #ccfbf1 100%);
+            min-height: 100vh;
+        }
+        /* Líneas de escritura verdes tipo cuaderno */
+        .input-line {
+            border: none;
+            border-bottom: 3px dashed #059669;
+            background-color: rgba(255, 255, 255, 0.88);
+            border-radius: 0.5rem 0.5rem 0 0;
+            padding: 0.25rem 0.75rem;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #064e3b;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .input-line:focus {
+            border-bottom: 3px solid #047857;
+            background-color: #ffffff;
+            box-shadow: 0 4px 10px -2px rgba(5, 150, 105, 0.25);
+        }
+        /* Tarjeta seleccionada en verde intenso */
+        .selected-card {
+            transform: scale(1.02);
+            border-color: #059669 !important;
+            background-color: #d1fae5 !important;
+            box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.25);
+        }
+        /* Animación de pulso cuando el micrófono está grabando */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .recording-active {
+            animation: pulse-ring 1.5s infinite;
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+        }
+        /* Estrellas interactivas */
+        .star-unpainted {
+            filter: grayscale(100%) opacity(0.35);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .star-painted {
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 15px rgba(250, 204, 21, 0.95));
+            transform: scale(1.15) rotate(8deg);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8 text-emerald-950">
+
+    <!-- Notificación flotante en tonos verdes -->
+    <div id="toast-msg" class="fixed top-5 right-5 z-50 hidden transform transition-all duration-300 bg-emerald-700 text-white px-6 py-4 rounded-2xl shadow-2xl text-xl font-bold flex items-center gap-3 border-2 border-emerald-300">
+        <span id="toast-icon">✨</span>
+        <span id="toast-text">Mensaje</span>
+    </div>
+
+    <!-- Contenedor Principal de la Ficha (Se captura completo al descargar) -->
+    <main id="ficha-capturable" class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl border-4 border-emerald-400 overflow-hidden p-5 sm:p-8 md:p-10">
+        
+        <!-- ENCABEZADO LIMPIO -->
+        <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-2xl p-6 sm:p-8 text-center shadow-lg mb-8">
+            <h1 class="text-2xl sm:text-4xl font-black tracking-wide mb-2 leading-tight">
+                MI FICHA LECTORA: DÍA 4
+            </h1>
+            <p class="text-lg sm:text-2xl font-bold text-emerald-50 bg-white/20 inline-block px-5 py-1.5 rounded-full">
+                Método Luna Lectora 5D
+            </p>
+        </header>
+
+        <!-- DATOS DEL ESTUDIANTE -->
+        <section class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 sm:p-6 mb-8 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center gap-4">
+                <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="nombre" class="text-xl sm:text-2xl font-extrabold text-emerald-950 whitespace-nowrap">Mi nombre:</label>
+                    <input type="text" id="nombre" placeholder="Escribe tu nombre aquí..." class="input-line w-full">
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xl sm:text-2xl font-extrabold text-emerald-950">Fecha:</span>
+                    <input type="text" id="fecha-dia" maxlength="2" placeholder="DD" class="input-line w-16 text-center">
+                    <span class="text-2xl font-black text-emerald-700">/</span>
+                    <input type="text" id="fecha-mes" maxlength="2" placeholder="MM" class="input-line w-16 text-center">
+                    <span class="text-2xl font-black text-emerald-700">/</span>
+                    <input type="text" id="fecha-anio" maxlength="4" placeholder="AAAA" class="input-line w-24 text-center">
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                <label for="titulo-cuento" class="text-xl sm:text-2xl font-extrabold text-emerald-950 whitespace-nowrap">Título del cuento:</label>
+                <input type="text" id="titulo-cuento" placeholder="Escribe el título del cuento..." class="input-line w-full">
+            </div>
+        </section>
+
+        <!-- SECCIÓN 1 (Sin emoji al lado del 1 y sin texto "Sistema del Yo") -->
+        <section class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-emerald-900 mb-2">
+                1. ¿CÓMO ME SENTÍ HOY AL DIBUJAR Y ESCUCHAR?
+            </h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-6">
+                Marca o colorea la carita que muestra cómo te sentiste durante tu momento de arte:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                <!-- Opción 1 -->
+                <button type="button" onclick="selectMood(0)" id="mood-0" class="mood-btn bg-white border-4 border-emerald-200 rounded-2xl p-5 flex flex-col items-center justify-between gap-3 transition-all hover:border-emerald-400 cursor-pointer">
+                    <span class="text-6xl sm:text-7xl transition-transform duration-300" id="mood-emoji-0">🎨</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-center text-slate-800">Muy creativo</span>
+                    <div class="mt-1 px-4 py-1 rounded-xl bg-emerald-100 text-emerald-900 font-black text-2xl tracking-widest" id="mood-mark-0">
+                        ( &nbsp;&nbsp; )
+                    </div>
+                </button>
+
+                <!-- Opción 2 -->
+                <button type="button" onclick="selectMood(1)" id="mood-1" class="mood-btn bg-white border-4 border-emerald-200 rounded-2xl p-5 flex flex-col items-center justify-between gap-3 transition-all hover:border-emerald-400 cursor-pointer">
+                    <span class="text-6xl sm:text-7xl transition-transform duration-300" id="mood-emoji-1">😌</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-center text-slate-800">Tranquilo y relajado</span>
+                    <div class="mt-1 px-4 py-1 rounded-xl bg-emerald-100 text-emerald-900 font-black text-2xl tracking-widest" id="mood-mark-1">
+                        ( &nbsp;&nbsp; )
+                    </div>
+                </button>
+
+                <!-- Opción 3 -->
+                <button type="button" onclick="selectMood(2)" id="mood-2" class="mood-btn bg-white border-4 border-emerald-200 rounded-2xl p-5 flex flex-col items-center justify-between gap-3 transition-all hover:border-emerald-400 cursor-pointer">
+                    <span class="text-6xl sm:text-7xl transition-transform duration-300" id="mood-emoji-2">🧐</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-center text-slate-800">Concentrado</span>
+                    <div class="mt-1 px-4 py-1 rounded-xl bg-emerald-100 text-emerald-900 font-black text-2xl tracking-widest" id="mood-mark-2">
+                        ( &nbsp;&nbsp; )
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2 (Sin emojis en las respuestas) -->
+        <section class="bg-teal-50/75 border-2 border-teal-200 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-teal-950 mb-2">
+                🎧 2. MIS PASOS DE HOY EN LA ESTACIÓN DE ARTE
+            </h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-6">
+                Marca con un check (✔️) los pasos que completaste hoy:
+            </p>
+
+            <div class="space-y-4">
+                <!-- Paso 1 -->
+                <div onclick="toggleCheck('arte-1')" id="card-arte-1" class="bg-white border-4 border-teal-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-teal-400">
+                    <div id="box-arte-1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-teal-500 bg-teal-50 flex items-center justify-center text-3xl font-black text-teal-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        1. Abrí mi libro para colorear (Colorbook).
+                    </span>
+                </div>
+
+                <!-- Paso 2 -->
+                <div onclick="toggleCheck('arte-2')" id="card-arte-2" class="bg-white border-4 border-teal-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-teal-400">
+                    <div id="box-arte-2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-teal-500 bg-teal-50 flex items-center justify-center text-3xl font-black text-teal-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        2. Puse el audio con la lectura del cuento sin música de fondo.
+                    </span>
+                </div>
+
+                <!-- Paso 3 -->
+                <div onclick="toggleCheck('arte-3')" id="card-arte-3" class="bg-white border-4 border-teal-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-teal-400">
+                    <div id="box-arte-3" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-teal-500 bg-teal-50 flex items-center justify-center text-3xl font-black text-teal-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        3. Coloreé la escena mientras escuchaba la voz narrando la historia.
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3 (Sin texto "Metacognición - Nivel 5", sin emojis en respuestas, y grabador de voz en 3.B con indicaciones) -->
+        <section class="bg-emerald-50/75 border-2 border-emerald-200 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-emerald-900 mb-4">
+                🧠 3. MI PENSAMIENTO LECTOR
+            </h2>
+
+            <!-- Subsección 3.A -->
+            <div class="mb-8">
+                <p class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-4">
+                    A. ¿Cómo me ayudó escuchar la lectura del cuento (sin música) mientras pintaba? (Marca una o dos opciones)
+                </p>
+
+                <div class="space-y-4">
+                    <div onclick="selectThought(0)" id="thought-card-0" class="bg-white border-4 border-emerald-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-emerald-400">
+                        <div id="thought-box-0" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-emerald-500 bg-emerald-50 flex items-center justify-center text-3xl font-black text-emerald-700 shrink-0 select-none">
+                            [ ]
+                        </div>
+                        <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                            Pude escuchar cada palabra de la historia de forma muy clara.
+                        </span>
+                    </div>
+
+                    <div onclick="selectThought(1)" id="thought-card-1" class="bg-white border-4 border-emerald-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-emerald-400">
+                        <div id="thought-box-1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-emerald-500 bg-emerald-50 flex items-center justify-center text-3xl font-black text-emerald-700 shrink-0 select-none">
+                            [ ]
+                        </div>
+                        <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                            Me ayudó a concentrarme mejor en los colores y en los personajes.
+                        </span>
+                    </div>
+
+                    <div onclick="selectThought(2)" id="thought-card-2" class="bg-white border-4 border-emerald-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-emerald-400">
+                        <div id="thought-box-2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-emerald-500 bg-emerald-50 flex items-center justify-center text-3xl font-black text-emerald-700 shrink-0 select-none">
+                            [ ]
+                        </div>
+                        <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                            Imaginé mejor la escena mientras pintaba los dibujos.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subsección 3.B: Grabación de voz para escribir la descripción del dibujo del día -->
+            <div>
+                <p class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-3">
+                    B. Mi dibujo del día:
+                </p>
+
+                <!-- Indicaciones -->
+                <div class="bg-white/95 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 mb-4 space-y-1.5">
+                    <p class="text-lg sm:text-xl font-extrabold text-emerald-900">
+                        Indicaciones:
+                    </p>
+                    <p class="text-lg sm:text-xl font-bold text-slate-700">
+                        1. Presiona el botón <span class="text-emerald-700 font-black">"Grabar mi voz"</span>.
+                    </p>
+                    <p class="text-lg sm:text-xl font-bold text-slate-700">
+                        2. Cuenta en voz alta y clara cómo pintaste tu escena favorita del Colorbook o al personaje principal del cuento.
+                    </p>
+                    <p class="text-lg sm:text-xl font-bold text-slate-700">
+                        3. ¡Mira cómo lo que dijiste se escribe dentro del recuadro! (También puedes editarlo o escribirlo con el teclado si lo deseas).
+                    </p>
+                </div>
+
+                <!-- Botones de Grabación de Voz -->
+                <div data-html2canvas-ignore="true" class="flex flex-wrap items-center justify-center gap-4 mb-4">
+                    <button type="button" onclick="toggleVoiceRecording()" id="mic-btn" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xl sm:text-2xl px-7 py-4 rounded-2xl shadow-lg transition-all flex items-center gap-3 cursor-pointer border-4 border-emerald-300">
+                        <span id="mic-icon" class="text-3xl">🎙️</span>
+                        <span id="mic-text">Grabar mi voz</span>
+                    </button>
+
+                    <button type="button" onclick="clearVoiceWord()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-extrabold text-lg sm:text-xl px-5 py-4 rounded-2xl transition-all cursor-pointer border-2 border-emerald-300">
+                        Borrar texto
+                    </button>
+                </div>
+
+                <p id="mic-status" data-html2canvas-ignore="true" class="text-center text-lg font-extrabold text-emerald-800 mb-3 min-h-[1.75rem]"></p>
+
+                <!-- RECUADRO DONDE SE ESCRIBE LO QUE DIJO -->
+                <div class="w-full min-h-[12rem] bg-white border-4 border-emerald-500 rounded-2xl shadow-inner p-6 flex items-center justify-center">
+                    <textarea id="voice-word-box" rows="3" placeholder="Aquí aparecerá lo que contaste sobre tu dibujo del día..." class="w-full text-center text-2xl sm:text-4xl font-black text-emerald-950 bg-transparent border-none focus:outline-none resize-none placeholder:text-emerald-200 placeholder:text-2xl sm:placeholder:text-3xl"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4 (Sin emojis en las respuestas) -->
+        <section class="bg-teal-50/75 border-2 border-teal-200 rounded-2xl p-5 sm:p-7 mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-teal-950 mb-2">
+                🔍 4. MI REFLEXIÓN FINAL
+            </h2>
+            <p class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-5">
+                ¿Qué estrategia me sirvió más para pintar y escuchar al mismo tiempo? (Marca tu respuesta)
+            </p>
+
+            <div class="space-y-4">
+                <div onclick="selectFinalStrategy(0)" id="final-card-0" class="bg-white border-4 border-teal-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-teal-400">
+                    <div id="final-box-0" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-teal-500 bg-teal-50 flex items-center justify-center text-3xl font-black text-teal-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Escuchar la voz del cuento despacito sin apurarme.
+                    </span>
+                </div>
+
+                <div onclick="selectFinalStrategy(1)" id="final-card-1" class="bg-white border-4 border-teal-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-teal-400">
+                    <div id="final-box-1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-teal-500 bg-teal-50 flex items-center justify-center text-3xl font-black text-teal-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Usar los colores que representan cómo se sentía el personaje.
+                    </span>
+                </div>
+
+                <div onclick="selectFinalStrategy(2)" id="final-card-2" class="bg-white border-4 border-teal-200 rounded-2xl p-4 sm:p-5 flex items-center gap-4 cursor-pointer transition-all hover:border-teal-400">
+                    <div id="final-box-2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-4 border-teal-500 bg-teal-50 flex items-center justify-center text-3xl font-black text-teal-700 shrink-0 select-none">
+                        [ ]
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Pedir ayuda si quería recordar un detalle de la historia.
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5 -->
+        <section class="bg-gradient-to-br from-emerald-50 to-teal-100 border-4 border-emerald-300 rounded-2xl p-6 sm:p-8 mb-4 text-center">
+            <h2 class="text-2xl sm:text-3xl font-black text-emerald-950 mb-3">
+                🏆 5. ¡LISTO PARA EL GRAN FINAL DE MAÑANA!
+            </h2>
+            <p class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-2">
+                ¡Excelente trabajo! Has completado tu cuarto día de entrenamiento.
+            </p>
+            <p class="text-lg sm:text-xl font-bold text-emerald-800 mb-5">
+                (Pinta tus cuatro estrellas de logro)
+            </p>
+
+            <!-- Estrellas de Logro: Días 1, 2 y 3 completados + Día 4 interactiva -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 my-4">
+                <!-- Día 1 -->
+                <div class="p-3 rounded-3xl bg-white border-4 border-emerald-300 shadow-sm flex flex-col items-center">
+                    <span class="text-5xl sm:text-6xl block star-painted select-none">⭐</span>
+                    <span class="mt-2 block text-lg sm:text-xl font-black text-emerald-900">
+                        ⭐ Día 1
+                    </span>
+                    <span class="mt-0.5 block text-xs sm:text-sm font-bold text-emerald-700">
+                        (¡Completado!)
+                    </span>
+                </div>
+
+                <!-- Día 2 -->
+                <div class="p-3 rounded-3xl bg-white border-4 border-emerald-300 shadow-sm flex flex-col items-center">
+                    <span class="text-5xl sm:text-6xl block star-painted select-none">⭐</span>
+                    <span class="mt-2 block text-lg sm:text-xl font-black text-emerald-900">
+                        ⭐ Día 2
+                    </span>
+                    <span class="mt-0.5 block text-xs sm:text-sm font-bold text-emerald-700">
+                        (¡Completado!)
+                    </span>
+                </div>
+
+                <!-- Día 3 -->
+                <div class="p-3 rounded-3xl bg-white border-4 border-emerald-300 shadow-sm flex flex-col items-center">
+                    <span class="text-5xl sm:text-6xl block star-painted select-none">⭐</span>
+                    <span class="mt-2 block text-lg sm:text-xl font-black text-emerald-900">
+                        ⭐ Día 3
+                    </span>
+                    <span class="mt-0.5 block text-xs sm:text-sm font-bold text-emerald-700">
+                        (¡Completado!)
+                    </span>
+                </div>
+
+                <!-- Día 4 Interactiva -->
+                <button type="button" onclick="toggleStar4()" id="star4-btn" class="group focus:outline-none cursor-pointer p-3 rounded-3xl bg-white/90 border-4 border-dashed border-emerald-400 hover:border-emerald-600 transition-all shadow-md flex flex-col items-center">
+                    <span id="star4-icon" class="text-5xl sm:text-6xl block star-unpainted select-none">⭐</span>
+                    <span id="star4-label" class="mt-2 block text-lg sm:text-xl font-black text-slate-500">
+                        ⭐ Día 4 Completado
+                    </span>
+                    <span id="star4-hint" data-html2canvas-ignore="true" class="mt-0.5 block text-xs sm:text-sm font-bold text-emerald-700">
+                        (¡Toca para pintar!)
+                    </span>
+                </button>
+            </div>
+
+            <p class="text-xl sm:text-2xl font-extrabold text-emerald-950 mt-5 bg-white/85 rounded-xl p-4 border-2 border-emerald-200">
+                (Mañana Viernes tendremos nuestro ¡Gran Final!: Juego de comprensión, sticker de campeón y celebración en familia). 🏅
+            </p>
+        </section>
+
+    </main>
+
+    <!-- BOTÓN PARA DESCARGAR RESPUESTAS DADAS -->
+    <div class="max-w-4xl mx-auto mt-8 mb-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button type="button" onclick="downloadFicha()" id="download-btn" class="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-2xl sm:text-3xl px-8 py-5 rounded-3xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all flex items-center justify-center gap-3 cursor-pointer border-4 border-emerald-300">
+            <span>📥</span>
+            <span>Descargar mis respuestas</span>
+        </button>
+    </div>
+
+    <script>
+        // Muestra una notificación flotante temporal en pantalla
+        function showToast(icon, text) {
+            const toast = document.getElementById('toast-msg');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Sección 1: Selecciona cómo se sintió el estudiante durante su momento de arte
+        function selectMood(index) {
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById(`mood-${i}`);
+                const mark = document.getElementById(`mood-mark-${i}`);
+                const emoji = document.getElementById(`mood-emoji-${i}`);
+                if (i === index) {
+                    btn.classList.add('selected-card');
+                    mark.innerHTML = '( ✔️ )';
+                    mark.classList.replace('bg-emerald-100', 'bg-emerald-700');
+                    mark.classList.replace('text-emerald-900', 'text-white');
+                    emoji.classList.add('scale-125');
+                } else {
+                    btn.classList.remove('selected-card');
+                    mark.innerHTML = '( &nbsp;&nbsp; )';
+                    mark.classList.replace('bg-emerald-700', 'bg-emerald-100');
+                    mark.classList.replace('text-white', 'text-emerald-900');
+                    emoji.classList.remove('scale-125');
+                }
+            }
+        }
+
+        // Sección 2: Alterna el check (✔️) en los pasos de la estación de arte
+        const checkStates = {};
+        function toggleCheck(id) {
+            checkStates[id] = !checkStates[id];
+            const box = document.getElementById(`box-${id}`);
+            const card = document.getElementById(`card-${id}`);
+            if (checkStates[id]) {
+                box.textContent = '✔️';
+                card.classList.add('selected-card');
+            } else {
+                box.textContent = '[ ]';
+                card.classList.remove('selected-card');
+            }
+        }
+
+        // Sección 3.A: Permite marcar una o dos opciones (máximo 2)
+        let selectedThoughtOptions = [];
+        function selectThought(index) {
+            const card = document.getElementById(`thought-card-${index}`);
+            const box = document.getElementById(`thought-box-${index}`);
+
+            if (selectedThoughtOptions.includes(index)) {
+                selectedThoughtOptions = selectedThoughtOptions.filter(item => item !== index);
+                card.classList.remove('selected-card');
+                box.textContent = '[ ]';
+            } else {
+                if (selectedThoughtOptions.length >= 2) {
+                    const removed = selectedThoughtOptions.shift();
+                    document.getElementById(`thought-card-${removed}`).classList.remove('selected-card');
+                    document.getElementById(`thought-box-${removed}`).textContent = '[ ]';
+                }
+                selectedThoughtOptions.push(index);
+                card.classList.add('selected-card');
+                box.textContent = '✔️';
+            }
+        }
+
+        // Sección 3.B: Reconocimiento de voz con Web Speech API para escribir en el recuadro
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'es-ES';
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                const micBtn = document.getElementById('mic-btn');
+                const micIcon = document.getElementById('mic-icon');
+                const micText = document.getElementById('mic-text');
+                const micStatus = document.getElementById('mic-status');
+
+                micBtn.classList.add('recording-active');
+                micIcon.textContent = '⏹️';
+                micText.textContent = 'Escuchando... (Toca para detener)';
+                micStatus.textContent = '¡Habla ahora! Cuenta lo que pintaste hoy...';
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                const cleanText = transcript.replace(/\.$/, '').trim();
+                if (cleanText.length > 0) {
+                    const formatted = cleanText.charAt(0).toUpperCase() + cleanText.slice(1);
+                    document.getElementById('voice-word-box').value = formatted;
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Error de reconocimiento de voz:', event.error);
+                const micStatus = document.getElementById('mic-status');
+                if (event.error === 'not-allowed') {
+                    micStatus.textContent = 'Por favor, permite el uso del micrófono o escribe tu respuesta en el recuadro.';
+                } else if (event.error === 'no-speech') {
+                    micStatus.textContent = 'No escuché ningún sonido. Intenta grabar otra vez.';
+                } else {
+                    micStatus.textContent = 'No se pudo grabar. Puedes escribir directamente en el recuadro.';
+                }
+                resetMicUI();
+            };
+
+            recognition.onend = () => {
+                resetMicUI();
+                const currentVal = document.getElementById('voice-word-box').value.trim();
+                if (currentVal) {
+                    document.getElementById('mic-status').textContent = '¡Tu respuesta se guardó en el recuadro!';
+                    showToast('🎙️', '¡Excelente! Tu voz se escribió en el recuadro');
+                }
+            };
+        }
+
+        function resetMicUI() {
+            isRecording = false;
+            const micBtn = document.getElementById('mic-btn');
+            const micIcon = document.getElementById('mic-icon');
+            const micText = document.getElementById('mic-text');
+            micBtn.classList.remove('recording-active');
+            micIcon.textContent = '🎙️';
+            micText.textContent = 'Grabar mi voz';
+        }
+
+        function toggleVoiceRecording() {
+            if (!recognition) {
+                document.getElementById('mic-status').textContent = 'Tu navegador no soporta grabación de voz. ¡Escribe tu respuesta directamente en el recuadro!';
+                document.getElementById('voice-word-box').focus();
+                showToast('⌨️', 'Escribe tu respuesta en el recuadro');
+                return;
+            }
+
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        }
+
+        function clearVoiceWord() {
+            document.getElementById('voice-word-box').value = '';
+            document.getElementById('mic-status').textContent = '';
+            showToast('✨', 'Recuadro listo para grabar');
+        }
+
+        // Sección 4: Selección única para la reflexión final
+        function selectFinalStrategy(index) {
+            for (let i = 0; i < 3; i++) {
+                const card = document.getElementById(`final-card-${i}`);
+                const box = document.getElementById(`final-box-${i}`);
+                if (i === index) {
+                    card.classList.add('selected-card');
+                    box.textContent = '✔️';
+                } else {
+                    card.classList.remove('selected-card');
+                    box.textContent = '[ ]';
+                }
+            }
+        }
+
+        // Sección 5: Pinta o despinta la cuarta estrella de logro
+        let star4Painted = false;
+        function toggleStar4() {
+            star4Painted = !star4Painted;
+            const icon = document.getElementById('star4-icon');
+            const label = document.getElementById('star4-label');
+            const btn = document.getElementById('star4-btn');
+            const hint = document.getElementById('star4-hint');
+
+            if (star4Painted) {
+                icon.classList.remove('star-unpainted');
+                icon.classList.add('star-painted');
+                label.classList.replace('text-slate-500', 'text-emerald-900');
+                btn.classList.remove('border-dashed', 'bg-white/90');
+                btn.classList.add('border-solid', 'bg-emerald-50', 'shadow-xl');
+                hint.textContent = '¡Estrella pintada! 🌟';
+                showToast('⭐', '¡Felicidades por completar tu Día 4!');
+            } else {
+                icon.classList.add('star-unpainted');
+                icon.classList.remove('star-painted');
+                label.classList.replace('text-emerald-900', 'text-slate-500');
+                btn.classList.add('border-dashed', 'bg-white/90');
+                btn.classList.remove('border-solid', 'bg-emerald-50', 'shadow-xl');
+                hint.textContent = '(¡Toca para pintar!)';
+            }
+        }
+
+        // Descarga toda la ficha completada como imagen PNG
+        async function downloadFicha() {
+            const btn = document.getElementById('download-btn');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳</span><span>Preparando tu ficha...</span>';
+
+            try {
+                const fichaElement = document.getElementById('ficha-capturable');
+                const nombreAlumno = document.getElementById('nombre').value.trim();
+                const fileName = nombreAlumno 
+                    ? `Ficha_Lectora_Dia4_${nombreAlumno.replace(/\s+/g, '_')}.png` 
+                    : 'Ficha_Lectora_Dia4_Luna_Lectora.png';
+
+                const canvasResult = await html2canvas(fichaElement, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false
+                });
+
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvasResult.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showToast('🎉', '¡Tu ficha se descargó con éxito!');
+            } catch (error) {
+                console.error('Error al descargar:', error);
+                showToast('⚠️', 'Hubo un problema al generar la imagen.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+    </script>
+</body>
+</html>
